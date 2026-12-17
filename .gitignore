@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+
+# AI model checkpoints
+*.pth
+*.pt
+*.onnx
+*.engine
+*.task
+
+# CCTV videos and datasets
+*.mp4
+*.avi
+*.mov
+*.mkv
+dataset/
+raw_videos/
+
+# Generated outputs
+outputs/
+*.csv
+*.xlsx
+*.npy
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# System files
+.DS_Store
+Thumbs.db
