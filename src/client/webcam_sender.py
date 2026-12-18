@@ -1,160 +1,206 @@
 
 import cv2
 import requests
+import base64
+import numpy as np
 import time
 
-# Colab Cloudflare API endpoint
-API_URL = "https://address-entry-disk-allowing.trycloudflare.com/process-frame"
+# ==========================================
+# 1. API CONFIGURATION
+# ==========================================
 
-# Webcam configuration
-CAMERA_ID = 0
-SEND_INTERVAL = 0.5
+API_URL = "https://mate-exp-incorporated-intensive.trycloudflare.com"
 
+# Paste the TEMPORARY API_KEY generated in Colab
+API_KEY = "PASTE_YOUR_TEMPORARY_API_KEY_HERE"
 
-def main():
+PROCESS_URL = API_URL + "/process-frame"
+HEALTH_URL = API_URL + "/health"
 
-    # Connect webcam using Windows DirectShow
-    camera = cv2.VideoCapture(CAMERA_ID, cv2.CAP_DSHOW)
+HEADERS = {
+    "Content-Type": "image/jpeg",
+    "x-api-key": API_KEY
+}
 
-    if not camera.isOpened():
-        print("Webcam not detected!")
-        return
+# ==========================================
+# 2. SESSION CONFIGURATION
+# ==========================================
 
-    camera.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-    camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-    camera.set(cv2.CAP_PROP_FPS, 15)
+FRAME_INTERVAL = 0.4
+JPEG_QUALITY = 70
+REQUEST_TIMEOUT = 60
 
-    time.sleep(1)
+session = requests.Session()
 
-    print("================================")
-    print("OFFICE MONITORING AI")
-    print("================================")
-    print("Webcam connected!")
-    print("Connecting to Colab YOLO server...")
-    print("Press Q to exit.")
+# ==========================================
+# 3. CHECK API CONNECTION
+# ==========================================
 
-    last_sent_time = 0
+print("Connecting to Office Monitoring AI...")
+
+try:
+    response = session.get(
+        HEALTH_URL,
+        timeout=30
+    )
+
+    response.raise_for_status()
+
+    health = response.json()
+
+    print("\nAPI CONNECTED")
+    print("YOLO:", health.get("yolo"))
+    print("TransReID:", health.get("transreid"))
+    print("MediaPipe:", health.get("mediapipe"))
+    print("Device:", health.get("device"))
+
+except Exception as e:
+    print("API connection failed:", e)
+    raise SystemExit
+
+# ==========================================
+# 4. OPEN LAPTOP WEBCAM
+# ==========================================
+
+cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)
+
+if not cap.isOpened():
+    print("ERROR: Laptop webcam could not be opened")
+    raise SystemExit
+
+cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+
+print("\nWebcam connected successfully!")
+print("Press Q to stop monitoring.")
+
+# ==========================================
+# 5. LIVE FRAME PROCESSING
+# ==========================================
+
+last_request_time = 0
+frame_count = 0
+success_count = 0
+
+try:
 
     while True:
 
-        success, frame = camera.read()
+        ret, frame = cap.read()
 
-        if not success:
-            print("Frame capture failed! Retrying...")
-            time.sleep(0.2)
-            continue
+        if not ret:
+            print("Webcam frame capture failed")
+            break
 
         current_time = time.time()
 
-        # Send frames every 0.5 seconds
-        if current_time - last_sent_time >= SEND_INTERVAL:
+        # Send frames at controlled interval
+        if current_time - last_request_time >= FRAME_INTERVAL:
 
-            encode_success, buffer = cv2.imencode(
-                ".jpg",
-                frame,
-                [cv2.IMWRITE_JPEG_QUALITY, 80]
-            )
+            last_request_time = current_time
 
-            if encode_success:
+            try:
 
-                try:
+                success, buffer = cv2.imencode(
+                    ".jpg",
+                    frame,
+                    [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY]
+                )
 
-                    response = requests.post(
-                        API_URL,
-                        files={
-                            "frame": (
-                                "webcam.jpg",
-                                buffer.tobytes(),
-                                "image/jpeg"
-                            )
-                        },
-                        timeout=10
+                if not success:
+                    continue
+
+                result = session.post(
+                    PROCESS_URL,
+                    data=buffer.tobytes(),
+                    headers=HEADERS,
+                    timeout=REQUEST_TIMEOUT
+                )
+
+                result.raise_for_status()
+
+                data = result.json()
+
+                frame_count += 1
+                success_count += 1
+
+                # Decode AI annotated image
+                encoded = data.get("annotated_frame")
+
+                if encoded:
+
+                    image_bytes = base64.b64decode(encoded)
+
+                    image_array = np.frombuffer(
+                        image_bytes,
+                        dtype=np.uint8
                     )
 
-                    if response.status_code == 200:
+                    processed_frame = cv2.imdecode(
+                        image_array,
+                        cv2.IMREAD_COLOR
+                    )
 
-                        result = response.json()
+                    if processed_frame is not None:
+                        frame = processed_frame
 
-                        person_count = result.get(
-                            "person_count", 0
-                        )
+                # Display monitoring information
+                detections = data.get("detections", [])
 
-                        print("\n-----------------------------")
-                        print("LIVE OFFICE MONITORING")
-                        print("-----------------------------")
+                print(
+                    f"Frame: {frame_count} | "
+                    f"People: {data.get('person_count', 0)} | "
+                    f"Successful requests: {success_count}"
+                )
 
-                        print(
-                            "Persons detected:",
-                            person_count
-                        )
+                for person in detections:
 
-                        # Draw bounding boxes
-                        for index, person in enumerate(
-                            result.get("persons", [])
-                        ):
+                    print(
+                        "Temporary ID:",
+                        person.get("track_id"),
+                        "| Persistent ID:",
+                        person.get("persistent_id"),
+                        "| ReID:",
+                        person.get("reid_status"),
+                        "| Similarity:",
+                        person.get("similarity"),
+                        "| Pose:",
+                        person.get("pose_detected")
+                    )
 
-                            x1, y1, x2, y2 = person["bbox"]
+            except requests.exceptions.HTTPError as e:
 
-                            confidence = person["confidence"]
+                print(
+                    "API HTTP error:",
+                    e.response.status_code,
+                    e.response.text[:300]
+                    if e.response is not None else str(e)
+                )
 
-                            cv2.rectangle(
-                                frame,
-                                (x1, y1),
-                                (x2, y2),
-                                (0, 255, 0),
-                                2
-                            )
+            except requests.exceptions.RequestException as e:
 
-                            label = (
-                                f"Person {index + 1} "
-                                f"({confidence:.2f})"
-                            )
+                print("Network error:", e)
 
-                            cv2.putText(
-                                frame,
-                                label,
-                                (x1, max(y1 - 10, 20)),
-                                cv2.FONT_HERSHEY_SIMPLEX,
-                                0.6,
-                                (0, 255, 0),
-                                2
-                            )
+            except Exception as e:
 
-                            print(
-                                f"Person {index + 1}: "
-                                f"BBox={[x1, y1, x2, y2]} "
-                                f"Confidence={confidence}"
-                            )
+                print("Frame processing error:", e)
 
-                    else:
-
-                        print(
-                            "Server error:",
-                            response.status_code
-                        )
-
-                        print(response.text)
-
-                except requests.exceptions.RequestException as error:
-
-                    print("Connection error:", error)
-
-            last_sent_time = current_time
-
-        # Display webcam with latest detection boxes
+        # Show live annotated frame
         cv2.imshow(
-            "Office Monitoring AI - Live Person Detection",
+            "Office Monitoring AI - Live CCTV",
             frame
         )
 
         if cv2.waitKey(1) & 0xFF == ord("q"):
+            print("Monitoring stopped by user.")
             break
 
-    camera.release()
+finally:
+
+    cap.release()
+    session.close()
     cv2.destroyAllWindows()
 
-    print("Webcam disconnected.")
-
-
-if __name__ == "__main__":
-    main()
+    print("\n========== SESSION SUMMARY ==========")
+    print("Successfully processed frames:", success_count)
+    print("Monitoring session ended.")
