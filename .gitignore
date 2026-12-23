@@ -1,43 +1,77 @@
-# Python
+
+# =========================
+# LOGS
+# =========================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# =========================
+# NODE / REACT
+# =========================
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# =========================
+# PYTHON
+# =========================
 __pycache__/
 *.py[cod]
-*.pyd
-.pytest_cache/
-
-# Virtual environment
 .venv/
 venv/
 env/
 
-# IDE
-.vscode/
-
-# AI model checkpoints
-*.pth
-*.pt
-*.onnx
-*.engine
-*.task
-
-# CCTV videos and datasets
-*.mp4
-*.avi
-*.mov
-*.mkv
-dataset/
-raw_videos/
-
-# Generated outputs
-outputs/
-*.csv
-*.xlsx
-*.npy
-
-# Environment secrets
+# =========================
+# ENVIRONMENT / SECRETS
+# =========================
 .env
 .env.*
 !.env.example
 
-# System files
+# =========================
+# MODEL WEIGHTS
+# =========================
+*.pth
+*.pt
+*.onnx
+*.task
+*.ckpt
+*.safetensors
+
+# =========================
+# CCTV DATASETS / VIDEOS
+# =========================
+*.mp4
+*.avi
+*.mkv
+*.mov
+
+# =========================
+# GENERATED OUTPUTS
+# =========================
+reid/outputs/
+reid/test_embedding.npy
+
+# =========================
+# NOTEBOOK CHECKPOINTS
+# =========================
+.ipynb_checkpoints/
+
+# =========================
+# EDITORS
+# =========================
+.vscode/*
+!.vscode/extensions.json
+.idea/
 .DS_Store
-Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
