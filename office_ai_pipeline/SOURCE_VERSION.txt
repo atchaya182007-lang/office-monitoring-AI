@@ -1,0 +1,2 @@
+Official repository: https://github.com/damo-cv/TransReID
+Commit: dec55046fcdfadee14e2c28e2df89305d8f7557a

@@ -75,3 +75,8 @@ reid/test_embedding.npy
 *.njsproj
 *.sln
 *.sw?
+
+
+# Large Office Monitoring AI files
+office_ai_pipeline/datasets/day_16.avi
+office_ai_pipeline/checkpoints/*.pth

@@ -1,0 +1,11 @@
+{
+    "project": "Office Monitoring AI",
+    "saved_at": "2026-12-23T07:16:01.536740",
+    "api_url": "https://oral-degree-prisoner-height.trycloudflare.com",
+    "api_key_saved": false,
+    "api_key_note": "Keep API key in Colab Secrets or environment variable. Do not store it in a plain Drive file.",
+    "rgb_model": "TorchVision R3D-18 - Kinetics-400 pretrained",
+    "rgb_sequence_length": 16,
+    "rgb_inference_interval_seconds": 2.0,
+    "device": "Tesla T4"
+}
