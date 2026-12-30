@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0907;
+  --color-onyx: #14110c;
+  --color-raised: #1d1911;
+  --color-line: #3a3120;
+  --color-gold: #d4af37;
+  --color-champagne: #eadba6;
+  --color-ivory: #f4eedd;
+  --color-muted: #a79c80;
+  --color-good: #8fbf8a;
+  --color-warn: #e3a23c;
+  --color-bad: #d9705f;
+  --font-display: "Marcellus", Georgia, serif;
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+}
+
+body { background: var(--color-ink); color: var(--color-ivory); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.01em; }
+:focus-visible { outline: 2px solid var(--color-champagne); outline-offset: 2px; }
+
+.panel { background: var(--color-onyx); border: 1px solid var(--color-line); border-radius: 6px; }
+.field { background: var(--color-ink); border: 1px solid var(--color-line); border-radius: 4px; padding: 0.5rem 0.75rem; font-size: 0.875rem; color: var(--color-ivory); color-scheme: dark; min-width: 0; }
+.field:hover { border-color: #6b5a2c; }
+.btn { display: inline-flex; align-items: center; gap: 0.5rem; border: 1px solid var(--color-gold); color: var(--color-champagne); border-radius: 4px; padding: 0.45rem 0.9rem; font-size: 0.875rem; transition: background-color .2s, color .2s; cursor: pointer; }
+.btn:hover:not(:disabled) { background: var(--color-gold); color: var(--color-ink); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.table th { text-align: left; font-weight: 600; color: var(--color-champagne); padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-gold); white-space: nowrap; }
+.table td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-line); }
