@@ -1,11 +1,11 @@
 import axios from 'axios'
 
 export const DEMO = import.meta.env.VITE_DEMO === 'true'
-export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
-export const WS_URL = import.meta.env.VITE_WS_URL ?? 'ws://localhost:8000/ws/activities'
-
+export const API_URL = (
+  import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+).replace(/\/$/, '') + '/api'
 export const api = axios.create({ baseURL: API_URL, timeout: 10000 })
-
+export const WS_URL = import.meta.env.VITE_WS_URL ?? 'ws://localhost:8000/ws/activities'
 // Set this token from your login flow; the backend must enforce access control
 api.interceptors.request.use((config) => {
   const token = sessionStorage.getItem('access_token')

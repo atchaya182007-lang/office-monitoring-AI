@@ -1,3 +1,4 @@
+
 from datetime import datetime
 from typing import Optional
 from uuid import UUID
@@ -22,4 +23,9 @@ class ActivityEventResponse(ActivityEventBase):
     timestamp: datetime
     review_status: str
 
+    department: Optional[str] = None
+    camera_name: Optional[str] = None
+    zone: Optional[str] = None
+
     model_config = ConfigDict(from_attributes=True)
+
