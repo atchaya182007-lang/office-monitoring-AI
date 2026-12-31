@@ -1,8 +1,9 @@
 from fastapi import FastAPI
 
-from app.api.routes import health, employees, cameras, activity_events, attendance,coverage_gaps,tasks,dashboard
+from app.api.routes import health, employees, cameras, activity_events, attendance, coverage_gaps, tasks, dashboard, reports
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import WebSocket
+
 app = FastAPI(
     title="Office Monitoring AI",
     description="Backend API for Office Activity Monitoring System",
@@ -31,7 +32,8 @@ app.include_router(attendance.router, prefix="/api")
 app.include_router(coverage_gaps.router, prefix="/api")
 app.include_router(tasks.router, prefix="/api")
 app.include_router(dashboard.router, prefix="/api")
-
+app.include_router(reports.router, prefix="/api")
+app.include_router(tasks.employee_tasks_router, prefix="/api")
 @app.get("/")
 def home():
     return {

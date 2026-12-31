@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from pydantic import BaseModel
 
 from app.db.database import get_db
 from app.models.activity_event import ActivityEvent
@@ -38,11 +39,17 @@ ALLOWED_ACTIVITIES = {
     "unknown",
 }
 
+
 ALLOWED_REVIEW_STATUSES = {
     "unreviewed",
     "confirmed",
     "rejected",
 }
+
+
+# Request body schema for updating activity review status
+class ActivityReviewUpdate(BaseModel):
+    review_status: str
 
 
 @router.get("/", response_model=List[ActivityEventResponse])
@@ -76,9 +83,13 @@ def get_activities(
 
     if from_date:
         start = datetime.combine(
-            from_date, time.min, tzinfo=timezone.utc
+            from_date,
+            time.min,
+            tzinfo=timezone.utc,
         )
-        query = query.filter(ActivityEvent.timestamp >= start)
+        query = query.filter(
+            ActivityEvent.timestamp >= start
+        )
 
     if to_date:
         end = datetime.combine(
@@ -86,7 +97,9 @@ def get_activities(
             time.min,
             tzinfo=timezone.utc,
         )
-        query = query.filter(ActivityEvent.timestamp < end)
+        query = query.filter(
+            ActivityEvent.timestamp < end
+        )
 
     if employee_id:
         query = query.filter(
@@ -99,10 +112,14 @@ def get_activities(
         )
 
     if department:
-        query = query.filter(Employee.department == department)
+        query = query.filter(
+            Employee.department == department
+        )
 
     if activity:
-        query = query.filter(ActivityEvent.activity == activity)
+        query = query.filter(
+            ActivityEvent.activity == activity
+        )
 
     if review_status:
         if review_status not in ALLOWED_REVIEW_STATUSES:
@@ -110,11 +127,14 @@ def get_activities(
                 status_code=422,
                 detail="Invalid review status",
             )
+
         query = query.filter(
             ActivityEvent.review_status == review_status
         )
 
-    query = query.order_by(ActivityEvent.timestamp.desc())
+    query = query.order_by(
+        ActivityEvent.timestamp.desc()
+    )
 
     if limit:
         query = query.limit(limit)
@@ -124,16 +144,26 @@ def get_activities(
     response = []
 
     for event, department, camera_name, zone in results:
-        item = ActivityEventResponse.model_validate(event).model_dump()
+        item = (
+            ActivityEventResponse
+            .model_validate(event)
+            .model_dump()
+        )
+
         item["department"] = department
         item["camera_name"] = camera_name
         item["zone"] = zone
+
         response.append(item)
 
     return response
 
 
-@router.post("/", response_model=ActivityEventResponse, status_code=201)
+@router.post(
+    "/",
+    response_model=ActivityEventResponse,
+    status_code=201,
+)
 def create_activity(
     event: ActivityEventCreate,
     db: Session = Depends(get_db),
@@ -157,8 +187,10 @@ def create_activity(
     try:
         db.commit()
         db.refresh(new_event)
+
     except IntegrityError:
         db.rollback()
+
         raise HTTPException(
             status_code=409,
             detail="Invalid employee ID or camera ID",
@@ -170,9 +202,11 @@ def create_activity(
 @router.patch("/{event_id}/review")
 def review_activity(
     event_id: UUID,
-    review_status: str,
+    payload: ActivityReviewUpdate,
     db: Session = Depends(get_db),
 ):
+    review_status = payload.review_status
+
     if review_status not in ALLOWED_REVIEW_STATUSES:
         raise HTTPException(
             status_code=422,
@@ -192,8 +226,18 @@ def review_activity(
         )
 
     event.review_status = review_status
-    db.commit()
-    db.refresh(event)
+
+    try:
+        db.commit()
+        db.refresh(event)
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail="Unable to update activity review status",
+        )
 
     return {
         "message": "Review status updated successfully",

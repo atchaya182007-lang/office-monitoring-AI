@@ -16,8 +16,8 @@ export default function ReviewQueue() {
   const pendingReviews =
     reviews.data?.filter(
       (event) =>
-        event.activity === 'workstation_interaction' &&
-        event.review_status === 'unreviewed'
+       (['Typing', 'Writing', 'Reading_Documents'] as const).includes(event.activity as 'Typing' | 'Writing' | 'Reading_Documents') &&
+event.review_status === 'unreviewed'
     ) ?? []
 
   const handleReview = async (
@@ -69,7 +69,7 @@ export default function ReviewQueue() {
         {(allEvents) => {
           const events = allEvents.filter(
             (event) =>
-              event.activity === 'workstation_interaction' &&
+              (['Typing', 'Writing', 'Reading_Documents'] as const).includes(event.activity as 'Typing' | 'Writing' | 'Reading_Documents') &&
               event.review_status === 'unreviewed'
           )
 

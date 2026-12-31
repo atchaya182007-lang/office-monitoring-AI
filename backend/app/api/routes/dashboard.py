@@ -11,6 +11,7 @@ from app.models.employee import Employee
 from app.models.attendance import Attendance
 from app.models.activity_event import ActivityEvent
 from app.models.camera import Camera
+from backend.app import db
 
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
@@ -25,11 +26,10 @@ def dashboard_summary(db: Session = Depends(get_db)):
     present_today = (
         db.query(Attendance)
         .filter(
-            Attendance.date == today,
-            Attendance.check_in.isnot(None),
-            Attendance.check_out.is_(None),
+          Attendance.date == today,
+          Attendance.check_in.isnot(None),
         )
-        .count()
+       .count()
     )
 
     active_cameras = (

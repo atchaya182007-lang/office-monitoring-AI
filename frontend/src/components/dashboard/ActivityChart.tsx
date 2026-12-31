@@ -59,3 +59,37 @@ export function Distribution({ data }: { data: { name: string; value: number; co
     </Box>
   )
 }
+
+/** Weekly activity duration in hours */
+export function WeeklyDuration({
+  data,
+}: {
+  data: ({ week: string } & Record<string, string | number>)[]
+}) {
+  return (
+    <Box>
+      <BarChart data={data}>
+        {grid}
+        <XAxis dataKey="week" {...axis} />
+        <YAxis unit="h" {...axis} />
+        <Tooltip
+          {...tooltipProps}
+          formatter={(value, name) => [
+            `${Number(value).toFixed(2)} hours`,
+            name,
+          ]}
+        />
+        <Legend wrapperStyle={{ fontSize: 12 }} />
+        {ACTIVITY_KEYS.map((k) => (
+          <Bar
+            key={k}
+            dataKey={k}
+            name={ACTIVITIES[k].label}
+            stackId="duration"
+            fill={ACTIVITIES[k].color}
+          />
+        ))}
+      </BarChart>
+    </Box>
+  )
+}

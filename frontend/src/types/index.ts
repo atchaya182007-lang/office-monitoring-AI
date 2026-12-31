@@ -90,6 +90,7 @@ export interface ReportFilterValues {
   camera_id: string
   zone: string
   activity: string
+
 }
 
 export type LiveMessage =
